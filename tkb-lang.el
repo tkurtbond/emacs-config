@@ -382,6 +382,15 @@ always indent Chicken Scheme module forms 0 characters."
 (add-hook 'oberon-mode-hook (lambda () (font-lock-mode 1)))
 
 (load-file "~/lib/emacs/emacs-config/oberon-defun.el")
+;; pocls: the poc language server, through eglot.
+(load-file "~/lib/emacs/emacs-config/oberon-pocls.el")
+(unless (executable-find "pocls")
+  (setq oberon-pocls-command
+        (list (expand-file-name "~/Repos/Oberon/pocls/bin/pocls"))))
+;; Move between flymake's errors (pocls's, or any other backend's).
+(with-eval-after-load 'flymake
+  (define-key flymake-mode-map (kbd "M-n") #'flymake-goto-next-error)
+  (define-key flymake-mode-map (kbd "M-p") #'flymake-goto-prev-error))
 
 (when-load-file "modula3"
   (autoload 'modula-3-mode "modula3")

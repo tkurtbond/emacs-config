@@ -1,0 +1,81 @@
+;;; oberon-pocls.el --- Connect oberon-mode to the pocls language server  -*- lexical-binding: t -*-
+
+;; Copyright (C) 2026 T. Kurt Bond
+
+;; This program is free software: you can redistribute it and/or modify
+;; it under the terms of the GNU General Public License as published by
+;; the Free Software Foundation, either version 3 of the License, or
+;; (at your option) any later version.
+
+;; This program is distributed in the hope that it will be useful,
+;; but WITHOUT ANY WARRANTY; without even the implied warranty of
+;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+;; GNU General Public License for more details.
+
+;; You should have received a copy of the GNU General Public License
+;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+;;; Commentary:
+
+;; Uses eglot (built into Emacs 29 and later) to connect `oberon-mode'
+;; buffers to pocls, the language server for the Peaseblossom Oberon
+;; Compiler (poc).  pocls gives poc's errors as you type (through
+;; flymake), hover (through eldoc), go to definition (M-.) and an
+;; outline of the module.
+;;
+;; Load it after oberon-mode:
+;;
+;;   (with-eval-after-load "oberon"
+;;     (load "/path/to/oberon-pocls.el"))
+;;
+;; pocls's own settings (importPath, arguments, strict, ...) go in a
+;; `.pocls.json' at the project's root, or in
+;; `eglot-workspace-configuration' under :pocls.  See pocls's README.
+;;
+;; By default the M-x imenu index stays the one from oberon-defun.el
+;; (or oberon-mode's own), and eglot leaves imenu alone; set
+;; `oberon-pocls-use-server-imenu' to use pocls's outline instead.
+
+;;; Code:
+
+(require 'eglot)
+
+(defgroup oberon-pocls nil
+  "Connect `oberon-mode' to the pocls language server."
+  :group 'languages
+  :prefix "oberon-pocls-")
+
+(defcustom oberon-pocls-command '("pocls")
+  "Command that starts pocls, as a program name followed by its arguments."
+  :type '(repeat string))
+
+(defcustom oberon-pocls-start-automatically t
+  "If non-nil, start eglot in every `oberon-mode' buffer.
+If nil, start it by hand with \\[eglot]."
+  :type 'boolean)
+
+(defcustom oberon-pocls-use-server-imenu nil
+  "If non-nil, M-x imenu uses pocls's outline of the module.
+If nil, eglot leaves imenu alone, so it keeps the index that
+oberon-defun.el (or `oberon-mode') sets up."
+  :type 'boolean)
+
+(defun oberon-pocls--contact (&optional _interactive)
+  "Return the command for eglot to start pocls with."
+  oberon-pocls-command)
+
+(add-to-list 'eglot-server-programs
+             '(oberon-mode . oberon-pocls--contact))
+
+(defun oberon-pocls--setup ()
+  "Set up the current `oberon-mode' buffer for pocls."
+  (unless oberon-pocls-use-server-imenu
+    (setq-local eglot-stay-out-of (cons 'imenu eglot-stay-out-of)))
+  (when oberon-pocls-start-automatically
+    (eglot-ensure)))
+
+(add-hook 'oberon-mode-hook #'oberon-pocls--setup)
+
+(provide 'oberon-pocls)
+
+;;; oberon-pocls.el ends here
