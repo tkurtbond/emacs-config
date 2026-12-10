@@ -30,7 +30,8 @@
 ;;
 ;; pocls's own settings (importPath, arguments, strict, ...) go in a
 ;; `.pocls.json' at the project's root, or in
-;; `eglot-workspace-configuration' under :pocls.  See pocls's README.
+;; `eglot-workspace-configuration' under :pocls.  See pocls's README,
+;; at <https://github.com/tkurtbond/pocls>.
 ;;
 ;; By default the M-x imenu index stays the one from oberon-defun.el
 ;; (or oberon-mode's own), and eglot leaves imenu alone; set
