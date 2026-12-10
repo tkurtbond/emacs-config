@@ -36,6 +36,10 @@
 ;; By default the M-x imenu index stays the one from oberon-defun.el
 ;; (or oberon-mode's own), and eglot leaves imenu alone; set
 ;; `oberon-pocls-use-server-imenu' to use pocls's outline instead.
+;;
+;; When a module's source is not found (a library in poc's
+;; installation has none), M-. opens the read-only M.Def that pocls
+;; writes from poc -show-module; eglot is not started in it.
 
 ;;; Code:
 
@@ -68,11 +72,25 @@ oberon-defun.el (or `oberon-mode') sets up."
 (add-to-list 'eglot-server-programs
              '(oberon-mode . oberon-pocls--contact))
 
+(defconst oberon-pocls--interface-mark "(* pocls: "
+  "How a module's interface that pocls wrote from poc -show-module begins.
+M-. opens one when a module's source is not found; pocls never checks
+it, so no server is started for it.")
+
+(defun oberon-pocls--interface-p ()
+  "Return non-nil if the current buffer is an interface pocls wrote."
+  (save-excursion
+    (save-restriction
+      (widen)
+      (goto-char (point-min))
+      (looking-at-p (regexp-quote oberon-pocls--interface-mark)))))
+
 (defun oberon-pocls--setup ()
   "Set up the current `oberon-mode' buffer for pocls."
   (unless oberon-pocls-use-server-imenu
     (setq-local eglot-stay-out-of (cons 'imenu eglot-stay-out-of)))
-  (when oberon-pocls-start-automatically
+  (when (and oberon-pocls-start-automatically
+             (not (oberon-pocls--interface-p)))
     (eglot-ensure)))
 
 (add-hook 'oberon-mode-hook #'oberon-pocls--setup)
