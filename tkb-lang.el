@@ -384,6 +384,7 @@ always indent Chicken Scheme module forms 0 characters."
 (load-file "~/lib/emacs/emacs-config/oberon-defun.el")
 ;; pocls: the poc language server, through eglot.
 (load-file "~/lib/emacs/emacs-config/oberon-pocls.el")
+(setq eldoc-echo-area-use-multiline-p t) ;Use C-h . to see module interfaces.
 (unless (executable-find "pocls")
   (setq oberon-pocls-command
         (list (expand-file-name "~/Repos/Oberon/pocls/bin/pocls"))))
