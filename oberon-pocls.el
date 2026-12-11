@@ -91,6 +91,12 @@ it, so no server is started for it.")
     (setq-local eglot-stay-out-of (cons 'imenu eglot-stay-out-of)))
   (when (and oberon-pocls-start-automatically
              (not (oberon-pocls--interface-p)))
+    ;; oberon-mode runs its hook with `run-hooks', not `run-mode-hooks',
+    ;; so `after-change-major-mode-hook' never runs, and with it eglot's
+    ;; own step that joins a new buffer to its project's server; then
+    ;; `eglot-ensure' would start another server for every file opened.
+    ;; Take that step here: with no server yet it does nothing.
+    (eglot--maybe-activate-editing-mode)
     (eglot-ensure)))
 
 (add-hook 'oberon-mode-hook #'oberon-pocls--setup)
