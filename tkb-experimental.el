@@ -3274,5 +3274,9 @@ inserting the numbers before the first non-whitespace character on a line."
 ;; Make groff 1.24.1 not include color escapes when formatting man pages in emacs.
 (setenv "MANROFFOPT" "-c")
 
+(defun tkb-replace-dash-number ()
+  (interactive)
+  (query-replace-regexp "\\(^\\|\\([^0-9]\\)\\)-\\([0-9]+\\)" "\\1−\\3"))
+
 (message "End of tkb-experimental.el")
 ;;; end of tkb-experimental.el
