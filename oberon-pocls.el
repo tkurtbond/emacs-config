@@ -41,6 +41,17 @@
 ;; installation has none), M-. opens the read-only M.Def that pocls
 ;; writes from poc -show-module; eglot is not started in it.
 ;;
+;; Two servers speak the same protocol and give the same answers:
+;; pocls, in Python, and poclso, the same server written in Oberon-2
+;; (pocls's PLAN.md, D4).  `oberon-pocls-server' chooses which one is
+;; started, and M-x oberon-pocls-choose-server switches the current
+;; project's to the other.
+;;
+;; A server that exits without being asked to (poclso stops on a
+;; trap) is started again by eglot, as `eglot-autoreconnect' says: by
+;; default when it had run for 3 seconds or more, so one that dies at
+;; once is not started over and over.
+;;
 ;; M-x eglot-rename renames a name within its module, and pocls
 ;; refuses an exported one.  C-c C-r
 ;; (`oberon-pocls-rename-across-project') renames a name, exported or
@@ -56,9 +67,18 @@
   :group 'languages
   :prefix "oberon-pocls-")
 
-(defcustom oberon-pocls-command '("pocls")
-  "Command that starts pocls, as a program name followed by its arguments."
-  :type '(repeat string))
+(defcustom oberon-pocls-server 'pocls
+  "Which language server to start: pocls (Python) or poclso (Oberon-2).
+Either is found on `exec-path' by its name.  `oberon-pocls-command',
+when set, is started instead."
+  :type '(choice (const :tag "pocls, in Python" pocls)
+                 (const :tag "poclso, in Oberon-2" poclso)))
+
+(defcustom oberon-pocls-command nil
+  "Command that starts the server, as a program name followed by its arguments.
+If nil, the server `oberon-pocls-server' names is started."
+  :type '(choice (const :tag "The server `oberon-pocls-server' names" nil)
+                 (repeat string)))
 
 (defcustom oberon-pocls-start-automatically t
   "If non-nil, start eglot in every `oberon-mode' buffer.
@@ -72,8 +92,9 @@ oberon-defun.el (or `oberon-mode') sets up."
   :type 'boolean)
 
 (defun oberon-pocls--contact (&optional _interactive)
-  "Return the command for eglot to start pocls with."
-  oberon-pocls-command)
+  "Return the command for eglot to start the server with."
+  (or oberon-pocls-command
+      (list (symbol-name oberon-pocls-server))))
 
 (add-to-list 'eglot-server-programs
              '(oberon-mode . oberon-pocls--contact))
@@ -106,6 +127,26 @@ it, so no server is started for it.")
     (eglot-ensure)))
 
 (add-hook 'oberon-mode-hook #'oberon-pocls--setup)
+
+(defun oberon-pocls-choose-server (server)
+  "Use SERVER, pocls or poclso, from now on, and for the current project.
+Sets `oberon-pocls-server' (for this session; customize it to keep
+it), and when the current buffer's project has a server, shuts it
+down and starts SERVER for it.  Does nothing more while
+`oberon-pocls-command' is set, which is started in its place."
+  (interactive
+   (list (intern (completing-read
+                  (format "Server (now %s): " oberon-pocls-server)
+                  '("pocls" "poclso") nil t nil nil
+                  (if (eq oberon-pocls-server 'pocls) "poclso" "pocls")))))
+  (setq oberon-pocls-server server)
+  (if oberon-pocls-command
+      (message "oberon-pocls-command is set: %s is started, not %s"
+               (car oberon-pocls-command) server)
+    (let ((current (eglot-current-server)))
+      (when current
+        (eglot-shutdown current)
+        (apply #'eglot (eglot--guess-contact))))))
 
 (defconst oberon-pocls--rename-command "pocls.renameAcrossProject"
   "pocls's command that renames a name across the project.")
