@@ -387,9 +387,13 @@ always indent Chicken Scheme module forms 0 characters."
 ;; Use C-h . to see module interfaces.
 (setq eldoc-echo-area-use-multiline-p t)
 (setq  max-mini-window-height 0.50)
-(unless (executable-find "pocls")
-  (setq oberon-pocls-command
-        (list (expand-file-name "~/Repos/Oberon/pocls/bin/pocls"))))
+
+(if t                            ; I've moved to using installed poclso
+    (setq oberon-pocls-server 'poclso)
+  (unless (executable-find "pocls")
+    (setq oberon-pocls-command
+          (list (expand-file-name "~/Repos/Oberon/pocls/bin/pocls")))))
+
 ;; Move between flymake's errors (pocls's, or any other backend's).
 (with-eval-after-load 'flymake
   (define-key flymake-mode-map (kbd "M-n") #'flymake-goto-next-error)
