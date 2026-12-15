@@ -394,6 +394,14 @@ always indent Chicken Scheme module forms 0 characters."
     (setq oberon-pocls-command
           (list (expand-file-name "~/Repos/Oberon/pocls/bin/pocls")))))
 
+;; For a file opened over TRAMP, eglot starts the server on the remote
+;; host.  Give it the PATH of my login shell there (for ~/.local/bin)
+;; and poc the library path my login shell sets.
+(with-eval-after-load 'tramp
+  (add-to-list 'tramp-remote-path 'tramp-own-remote-path)
+  (add-to-list 'tramp-remote-process-environment
+               "POC_LIBRARY_PATH=/home/tkb/.local/lib/poc"))
+
 ;; Move between flymake's errors (pocls's, or any other backend's).
 (with-eval-after-load 'flymake
   (define-key flymake-mode-map (kbd "M-n") #'flymake-goto-next-error)
