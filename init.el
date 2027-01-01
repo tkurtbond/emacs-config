@@ -245,7 +245,9 @@
 (load-file "~/lib/emacs/emacs-config/tkb-blog.el")
 (when-directory (d (expand-file-name "~/Repos/microblog/emacs/"))
   (load-file "~/Repos/microblog/emacs/tkb-microblog.el"))
-(load-library "gemini-mode.el")
+;; gemini-mode comes from the package (see use-package above), autoloaded.
+;; Do not load "gemini-mode.el" explicitly: loading it as source evaluates its
+;; eval-when-compile stub for elpher-go, which breaks "g" in elpher.
 (load-file "~/lib/emacs/emacs-config/tkb-magit.el")
 (load-file "~/lib/emacs/emacs-config/tkb-org.el")
 (load-file "~/lib/emacs/emacs-config/tkb-music.el")
